@@ -26,3 +26,12 @@ jobs:
           name: mcplayer-${{ matrix.dir }}
           path: ${{ matrix.dir }}/build/libs/*.jar
           if-no-files-found: error
+  media-script:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $out = '' | powershell -NoProfile -ExecutionPolicy Bypass -File common/src/main/resources/media_bridge.ps1 -SelfTest
+          $out
+          if (-not ($out -match '^COVER ')) { exit 1 }

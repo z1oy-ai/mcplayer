@@ -6,14 +6,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
 import org.lwjgl.glfw.GLFW;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,17 +20,17 @@ import java.util.List;
 @Mod(value = MusicPlayerMod.ID, dist = Dist.CLIENT)
 public final class MusicPlayerMod {
     public static final String ID = "mcplayer";
-    public static final Logger LOGGER = LoggerFactory.getLogger(ID);
-
+    
     private final List<KeyMapping> keys = new ArrayList<>();
 
     public MusicPlayerMod(IEventBus modBus) {
-        Config config = Config.load();
+        Config config = Config.load(FMLPaths.CONFIGDIR.get());
         MediaBridge bridge = new MediaBridge();
         LyricsService lyrics = new LyricsService();
-        PlayerHud hud = new PlayerHud(config, bridge, lyrics);
+        PlayerView view = new PlayerView(config, bridge, lyrics);
+        PlayerHud hud = new PlayerHud(view);
 
-        KeyMapping corner = key("corner", GLFW.GLFW_KEY_J);
+        KeyMapping settings = key("settings", GLFW.GLFW_KEY_J);
         KeyMapping toggle = key("toggle", GLFW.GLFW_KEY_K);
         KeyMapping words = key("lyrics", GLFW.GLFW_KEY_H);
         KeyMapping play = key("play", GLFW.GLFW_KEY_DOWN);
@@ -43,7 +42,7 @@ public final class MusicPlayerMod {
                 event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ID, "player"), hud::render));
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
-            while (corner.consumeClick()) { config.corner = (config.corner + 1) % 4; config.save(); }
+            while (settings.consumeClick()) Screens.open(new EditorScreen(view));
             while (toggle.consumeClick()) { config.visible = !config.visible; config.save(); }
             while (words.consumeClick()) { config.lyrics = !config.lyrics; config.save(); }
             while (play.consumeClick()) bridge.send("play");

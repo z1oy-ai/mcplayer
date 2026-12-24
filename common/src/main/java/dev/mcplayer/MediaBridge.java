@@ -9,14 +9,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 
 /** Runs the PowerShell helper that talks to Windows media controls. */
 public final class MediaBridge {
     private volatile Track track;
     private volatile String error;
+    private volatile byte[] art;
+    private volatile int artVersion;
     private Process process;
 
     public Track track() { return track; }
+    /** PNG of the current cover, or null. artVersion changes with every update. */
+    public byte[] art() { return art; }
+    public int artVersion() { return artVersion; }
     public String error() { return error; }
 
     public void start() {
@@ -39,7 +45,7 @@ public final class MediaBridge {
             reader.start();
         } catch (IOException e) {
             error = "Не удалось запустить PowerShell";
-            MusicPlayerMod.LOGGER.error("Media bridge failed to start", e);
+            Log.LOGGER.error("Media bridge failed to start", e);
         }
     }
 
@@ -49,16 +55,27 @@ public final class MediaBridge {
             String line;
             while ((line = out.readLine()) != null) {
                 if (line.startsWith("ERROR")) {
-                    MusicPlayerMod.LOGGER.warn("Media bridge: {}", line);
+                    Log.LOGGER.warn("Media bridge: {}", line);
+                } else if (line.startsWith("ART\t")) {
+                    setArt(line.substring(4));
                 } else {
                     track = Track.parse(line, System.nanoTime());
                 }
             }
         } catch (IOException e) {
-            MusicPlayerMod.LOGGER.warn("Media bridge stopped", e);
+            Log.LOGGER.warn("Media bridge stopped", e);
         }
         track = null;
         error = "Связь с плеером потеряна";
+    }
+
+    private void setArt(String base64) {
+        try {
+            art = base64.isEmpty() ? null : Base64.getDecoder().decode(base64);
+        } catch (IllegalArgumentException e) {
+            art = null;
+        }
+        artVersion++;
     }
 
     public synchronized void send(String command) {
@@ -68,7 +85,7 @@ public final class MediaBridge {
             in.write((command + "\n").getBytes(StandardCharsets.UTF_8));
             in.flush();
         } catch (IOException e) {
-            MusicPlayerMod.LOGGER.warn("Cannot send command", e);
+            Log.LOGGER.warn("Cannot send command", e);
         }
     }
 
