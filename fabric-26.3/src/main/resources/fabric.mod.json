@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "mcplayer",
+  "version": "1.0.0",
+  "name": "MC Player",
+  "description": "In-game music HUD with synced lyrics for Yandex Music and Spotify (Windows).",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.mcplayer.MusicPlayerMod"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

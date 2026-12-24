@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="mcplayer"
+version="1.0.0"
+displayName="MC Player"
+description="In-game music HUD with synced lyrics for Yandex Music and Spotify (Windows)."
+
+[[dependencies.mcplayer]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+side="CLIENT"
+
+[[dependencies.mcplayer]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+side="CLIENT"
